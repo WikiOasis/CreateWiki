@@ -2,7 +2,7 @@ name: Call reusable MediaWiki tests
 
 on:
   push:
-    branches: [ main ]
+    branches: [ main, 'renovate/**' ]
   pull_request:
     branches: [ main ]
 
@@ -14,7 +14,7 @@ jobs:
         include:
 
           # Latest MediaWiki stable - PHP 8.4
-          - mw: 'REL1_46'
+          - mw: 'REL1_47'
             php: 8.4
             php-docker: 84
             composer-test: true
@@ -48,8 +48,10 @@ jobs:
     if: ${{ always() && github.repository_owner == 'miraheze' && ( github.ref == 'refs/heads/main' || github.event_name == 'pull_request' ) }}
     steps:
       - name: succeeded
+        continue-on-error: true
         uses: technote-space/workflow-conclusion-action@v3
       - uses: rectalogic/notify-irc@v2
+        continue-on-error: true
         if: env.WORKFLOW_CONCLUSION == 'success'
         with:
           channel: "#miraheze-tech-ops"
@@ -59,8 +61,10 @@ jobs:
           sasl_password: ${{ secrets.IRC_MIRAHEZEBOTS }}
 
       - name: failed
+        continue-on-error: true
         uses: technote-space/workflow-conclusion-action@v3
       - uses: rectalogic/notify-irc@v2
+        continue-on-error: true
         if: env.WORKFLOW_CONCLUSION == 'failure'
         with:
           channel: "#miraheze-tech-ops"
