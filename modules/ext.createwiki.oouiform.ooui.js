@@ -45,16 +45,22 @@
 		 * @param {string} name The name of a tab
 		 * @param {boolean} [noHash] A hash will be set according to the current
 		 *  open section. Use this flag to suppress this.
+		 * @return {boolean} Whether a tab with the given name exists
 		 */
 		function switchCreateWikiTab( name, noHash ) {
 			if ( noHash ) {
 				switchingNoHash = true;
+			}
+			if ( !tabs.getTabPanel( name ) ) {
+				switchingNoHash = false;
+				return false;
 			}
 			tabs.setTabPanel( name );
 			enhancePanel( tabs.getCurrentTabPanel() );
 			if ( noHash ) {
 				switchingNoHash = false;
 			}
+			return true;
 		}
 
 		// Jump to correct section as indicated by the hash.
@@ -64,7 +70,10 @@
 			let matchedElement, $parentSection;
 			if ( hash.match( /^#mw-section-[\w-]+$/ ) ) {
 				mw.storage.session.remove( 'createwiki-prevTab' );
-				switchCreateWikiTab( hash.slice( 1 ) );
+				if ( !switchCreateWikiTab( hash.slice( 1 ) ) ) {
+					// The section may not be rendered for this user
+					switchCreateWikiTab( $( '[id*=mw-section-]' ).attr( 'id' ), true );
+				}
 			} else if ( hash.match( /^#mw-[\w-]+$/ ) ) {
 				matchedElement = document.getElementById( hash.slice( 1 ) );
 				$parentSection = $( matchedElement ).closest( '.ext-createwiki-section-fieldset' );
